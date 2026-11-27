@@ -230,4 +230,46 @@ public class MainController implements Initializable {
         javafx.application.Platform.runLater(() -> lb122.setText(message + "\n"));
     }
 
+    // ---------------- Chat (User 1 = client, User 2 = server) ----------------
+
+    /** "User 2" button: opens the server chat window (start this one first). */
+    @FXML
+    void openUser2Server(ActionEvent event) {
+        openChatWindow("server-view.fxml", "User 2 (Server)", 700);
+    }
+
+    /** "User 1" button: opens the client chat window, which connects to User 2. */
+    @FXML
+    void openUser1Client(ActionEvent event) {
+        openChatWindow("client-view.fxml", "User 1 (Client)", 150);
+    }
+
+    private void openChatWindow(String fxml, String title, double x) {
+        resultArea.appendText("Opening " + title + " window...\n");
+        try {
+            FXMLLoader loader = new FXMLLoader(NetworkApplication.class.getResource(fxml));
+            Parent root = loader.load();
+            Object controller = loader.getController();
+
+            Stage stage = new Stage();
+            stage.setTitle(title);
+            stage.setScene(new Scene(root, 480, 380));
+            stage.setX(x);
+            stage.setY(150);
+            // Close the socket when the window closes
+            stage.setOnHidden(e -> {
+                if (controller instanceof ClientView c) c.shutdown();
+                if (controller instanceof ServerView s) s.shutdown();
+            });
+            stage.show();
+            stage.toFront();
+            resultArea.appendText(title + " window opened.\n");
+        } catch (Exception e) {
+            e.printStackTrace();
+            Throwable root = e;
+            while (root.getCause() != null) root = root.getCause();
+            resultArea.appendText("Could not open chat window: " + e + "\n  Cause: " + root + "\n");
+        }
+    }
+
 }
